@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="60%" r="60%">
+      <stop offset="0%" stop-color="#7cf5b8" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#7cf5b8" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0b0d10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c2128"/>
+      <stop offset="100%" stop-color="#13171c"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0   0 0 0 0.18 0"/>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2d2f32" stroke-width="0.5" opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <!-- Base -->
+  <rect width="1600" height="1000" fill="#0b0d10"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <rect width="1600" height="1000" fill="url(#glow)"/>
+
+  <!-- Terminal window -->
+  <g transform="translate(220 140)">
+    <!-- shadow -->
+    <rect x="20" y="40" width="1160" height="720" rx="14" fill="#000" opacity="0.55"/>
+    <!-- frame -->
+    <rect x="0" y="0" width="1160" height="720" rx="14" fill="url(#frame)" stroke="#2d2f32" stroke-width="1"/>
+    <!-- title bar -->
+    <rect x="0" y="0" width="1160" height="42" rx="14" fill="#13171c"/>
+    <rect x="0" y="30" width="1160" height="12" fill="#13171c"/>
+    <line x1="0" y1="42" x2="1160" y2="42" stroke="#2d2f32" stroke-width="1"/>
+    <!-- traffic lights -->
+    <circle cx="24" cy="21" r="6" fill="#5a5e63"/>
+    <circle cx="44" cy="21" r="6" fill="#5a5e63"/>
+    <circle cx="64" cy="21" r="6" fill="#5a5e63"/>
+    <text x="580" y="26" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" fill="#888a8c" text-anchor="middle">chain-tinkerers — node • bash</text>
+
+    <!-- terminal text -->
+    <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="17" fill="#ccced0">
+      <text x="32" y="92"><tspan fill="#7cf5b8">$</tspan> <tspan fill="#ccced0">forge create Chapters --constructor-args "NYC"</tspan></text>
+      <text x="32" y="124" fill="#888a8c">[⠿] solc 0.8.26 finished in 412ms</text>
+      <text x="32" y="156" fill="#888a8c">→ deployed 0x9ad4…f0c1 on base · gas 1.42M · block 28_104_119</text>
+      <text x="32" y="200"><tspan fill="#7cf5b8">$</tspan> <tspan fill="#ccced0">cat agenda.md</tspan></text>
+      <text x="32" y="232" fill="#888a8c"># Chapter NYC · meetup 03</text>
+      <text x="32" y="260" fill="#eef0f2">  18:30  doors / coffee</text>
+      <text x="32" y="288" fill="#eef0f2">  19:00  demos block 1   <tspan fill="#7cf5b8">working code only</tspan></text>
+      <text x="32" y="316" fill="#eef0f2">  19:45  break</text>
+      <text x="32" y="344" fill="#eef0f2">  20:00  demos block 2</text>
+      <text x="32" y="372" fill="#eef0f2">  20:45  open networking</text>
+      <text x="32" y="416"><tspan fill="#7cf5b8">$</tspan> <tspan fill="#ccced0">curl -s api/applicants | jq '.[] | select(.shipping == true)'</tspan></text>
+      <text x="32" y="448" fill="#888a8c">{ "handle": "ada.eth",   "demo": "passkey wallet, 0 gas onboarding" }</text>
+      <text x="32" y="476" fill="#888a8c">{ "handle": "kepler.eth", "demo": "stablecoin payroll, 7 countries"  }</text>
+      <text x="32" y="504" fill="#888a8c">{ "handle": "iqram",     "demo": "agent-to-agent x402 settlement"  }</text>
+      <text x="32" y="548"><tspan fill="#7cf5b8">$</tspan> <tspan fill="#ccced0">echo "ship onchain. show the code. skip the slides."</tspan></text>
+      <text x="32" y="580" fill="#7cf5b8">ship onchain. show the code. skip the slides.</text>
+      <text x="32" y="624"><tspan fill="#7cf5b8">$</tspan> <tspan fill="#eef0f2">_</tspan><tspan fill="#7cf5b8" opacity="0.7">█</tspan></text>
+    </g>
+  </g>
+
+  <!-- grain overlay -->
+  <rect width="1600" height="1000" filter="url(#grain)" opacity="0.35"/>
+</svg>

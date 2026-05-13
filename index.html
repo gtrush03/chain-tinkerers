@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chain Tinkerers — ship onchain. show the code. skip the slides.</title>
+<meta name="description" content="A curated, city-by-city meetup for people actually building with crypto. Working code or nothing.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+<meta property="og:title" content="Chain Tinkerers">
+<meta property="og:description" content="A curated meetup for people building with crypto. Working code, no slides.">
+<meta property="og:image" content="/assets/og.svg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="/assets/og.svg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg0: #0b0d10;
+    --bg1: #13171c;
+    --bg2: #1c2128;
+    --ink0: #eef0f2;
+    --ink1: #ccced0;
+    --ink-mute: #888a8c;
+    --line: #2d2f32;
+    --line-strong: #4f5154;
+    --accent: #7cf5b8;
+    --accent-soft: #386a53;
+    --glow: #7cf5b866;
+    --display: 'JetBrains Mono', ui-monospace, monospace;
+    --body: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg0);
+    color: var(--ink0);
+    font-family: var(--body);
+    font-size: clamp(15px, 0.4vw + 13px, 16px);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 1200px 600px at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/></svg>");
+    background-blend-mode: overlay;
+    opacity: .9;
+  }
+  body > * { position: relative; z-index: 1; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+  /* mono section labels — terminal prompt style */
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; line-height: 1;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 20px;
+  }
+  .eyebrow::before { content: ">"; color: var(--accent); font-weight: 700; }
+
+  /* nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg0) 85%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.top .row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  nav.top a { color: var(--ink1); text-decoration: none; font-size: 14px; }
+  nav.top a:hover { color: var(--accent); }
+  nav.top .brand {
+    font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--ink0);
+    letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  nav.top .brand .mark {
+    width: 10px; height: 10px; background: var(--accent); border-radius: 2px;
+    box-shadow: 0 0 12px var(--glow);
+  }
+  nav.top .links { display: flex; gap: 28px; }
+  @media (max-width: 640px) { nav.top .links { display: none; } }
+
+  /* sections */
+  section { padding: clamp(72px, 10vw, 130px) 0; border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: none; }
+  h2 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(28px, 3.6vw, 42px); letter-spacing: -0.02em; line-height: 1.12;
+    color: var(--ink0); max-width: 22ch;
+  }
+  h2 em { font-style: normal; color: var(--accent); }
+  h3 {
+    font-family: var(--display); font-weight: 600; font-size: 20px;
+    letter-spacing: -0.005em; color: var(--ink0); margin-bottom: 8px;
+  }
+  p { color: var(--ink1); }
+
+  /* HERO */
+  .hero { padding-top: clamp(72px, 10vw, 130px); padding-bottom: clamp(80px, 11vw, 140px); border-top: none; }
+  .hero-grid { display: grid; grid-template-columns: 1fr; gap: 56px; align-items: center; }
+  @media (min-width: 920px) { .hero-grid { grid-template-columns: 1.05fr 1fr; gap: 72px; } }
+  .hero h1 {
+    font-family: var(--display);
+    font-size: clamp(38px, 5.6vw, 68px); line-height: 1.04; letter-spacing: -0.025em;
+    font-weight: 600;
+    margin-top: 22px;
+    max-width: 17ch;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); font-weight: 500; }
+  .hero .sub { color: var(--ink1); margin-top: 26px; font-size: clamp(16px, 0.7vw + 13px, 19px); line-height: 1.55; max-width: 56ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 0 22px;
+    border-radius: 10px; font-weight: 500; font-size: 14.5px;
+    text-decoration: none; transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    font-family: var(--body);
+  }
+  .btn-primary { background: var(--accent); color: #06170f; font-weight: 600; }
+  .btn-primary:hover { background: color-mix(in srgb, var(--accent) 90%, white); transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: var(--ink0); border: 1px solid var(--line-strong); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn .arrow { font-family: var(--mono); }
+
+  .hero-visual {
+    border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg1);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,.6), 0 0 1px var(--accent-soft) inset;
+  }
+  .hero-visual img { width: 100%; height: auto; display: block; }
+
+  /* the kicker pill */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; line-height: 1;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-mute);
+    padding: 8px 14px;
+    border: 1px solid var(--accent-soft);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .kicker .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 10px var(--glow);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.45 } }
+
+  /* MANIFESTO */
+  .manifesto { background: var(--bg0); }
+  .manifesto h2 { font-size: clamp(28px, 3.4vw, 40px); }
+  .manifesto .body { color: var(--ink1); margin-top: 26px; max-width: 64ch; font-size: clamp(16px, 0.4vw + 14px, 18px); line-height: 1.7; }
+  .manifesto .body p + p { margin-top: 18px; }
+  .manifesto .body .drop::first-letter {
+    font-family: var(--display); font-size: 3.2em; float: left;
+    line-height: .85; padding: 8px 12px 0 0; color: var(--accent);
+  }
+
+  /* THREE-PILLARS */
+  .pillars-grid {
+    margin-top: 56px;
+    display: grid; gap: 18px; grid-template-columns: 1fr;
+  }
+  @media (min-width: 800px) { .pillars-grid { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    padding: 30px 28px; border-radius: 14px; background: var(--bg1);
+    border: 1px solid var(--line); transition: border-color .2s ease, transform .2s ease;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { border-color: var(--accent-soft); transform: translateY(-2px); }
+  .card .num {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em;
+    color: var(--accent); margin-bottom: 18px;
+  }
+  .card p { color: var(--ink1); margin-top: 10px; font-size: 14.5px; line-height: 1.55; }
+
+  /* METRIC-BAR */
+  .metrics-grid {
+    margin-top: 48px;
+    display: grid; gap: 1px; grid-template-columns: repeat(2, 1fr);
+    background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  @media (min-width: 800px) { .metrics-grid { grid-template-columns: repeat(4, 1fr); } }
+  .metric { background: var(--bg1); padding: 32px 24px; }
+  .metric .v {
+    font-family: var(--display); font-weight: 600; font-size: clamp(32px, 3.4vw, 44px);
+    letter-spacing: -0.02em; color: var(--ink0); font-feature-settings: "tnum","zero";
+  }
+  .metric .v.accent { color: var(--accent); }
+  .metric .l {
+    margin-top: 10px; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-mute);
+  }
+  .metric .note {
+    font-family: var(--mono); font-size: 10.5px; color: var(--accent-soft); margin-top: 14px; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .metrics-note {
+    margin-top: 18px; font-family: var(--mono); font-size: 12px;
+    color: var(--ink-mute); letter-spacing: 0.08em;
+  }
+
+  /* EVENTS */
+  .events { margin-top: 48px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .event-row {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+    padding: 24px 28px; background: var(--bg1);
+    border-bottom: 1px solid var(--line);
+    transition: background .2s ease;
+  }
+  .event-row:last-child { border-bottom: none; }
+  .event-row:hover { background: var(--bg2); }
+  @media (min-width: 760px) {
+    .event-row { grid-template-columns: 160px 1fr 160px; gap: 28px; align-items: center; }
+  }
+  .event-date {
+    font-family: var(--mono); font-size: 12.5px; color: var(--accent);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .event-body .city {
+    font-family: var(--display); font-weight: 600; font-size: 19px; color: var(--ink0);
+  }
+  .event-body .theme {
+    margin-top: 4px; color: var(--ink1); font-size: 14.5px;
+  }
+  .event-body .venue {
+    margin-top: 2px; font-family: var(--mono); font-size: 12px; color: var(--ink-mute);
+    letter-spacing: 0.04em;
+  }
+  .event-status {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--ink-mute);
+    text-align: right;
+  }
+  .event-status.tba { color: var(--ink-mute); }
+
+  /* LIST-GRID — what to demo */
+  .listgrid {
+    margin-top: 48px;
+    display: grid; gap: 1px; grid-template-columns: 1fr;
+    background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  @media (min-width: 720px) { .listgrid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .listgrid { grid-template-columns: repeat(3, 1fr); } }
+  .li {
+    padding: 26px 26px; background: var(--bg1);
+  }
+  .li .marker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  .li .marker::before {
+    content: ""; width: 6px; height: 6px; background: var(--accent); display: inline-block;
+  }
+  .li h4 { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink0); }
+  .li p { margin-top: 8px; color: var(--ink1); font-size: 14px; line-height: 1.55; }
+
+  /* CHAPTERS — archive-folios */
+  .chapters-intro { max-width: 62ch; color: var(--ink1); margin-top: 22px; font-size: clamp(15px, 0.4vw + 13px, 17px); line-height: 1.65; }
+  .chapters {
+    margin-top: 44px;
+    display: grid; gap: 18px; grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) { .chapters { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1040px) { .chapters { grid-template-columns: repeat(3, 1fr); } }
+  .chapter {
+    padding: 26px; background: var(--bg1); border: 1px solid var(--line); border-radius: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: border-color .2s ease, transform .2s ease;
+  }
+  .chapter:hover { border-color: var(--accent-soft); transform: translateY(-2px); }
+  .chapter .num { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: 0.18em; }
+  .chapter h4 { font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink0); letter-spacing: -0.01em; }
+  .chapter .role { margin-top: 4px; color: var(--ink1); font-size: 14px; }
+  .chapter .status {
+    margin-top: 14px; align-self: flex-start;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .chapter .status.open { color: var(--accent); border: 1px solid var(--accent-soft); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .chapter .status.seek { color: var(--ink-mute); border: 1px solid var(--line-strong); background: transparent; }
+
+  /* QUOTE */
+  .quote-wrap { text-align: center; max-width: 860px; margin: 0 auto; }
+  .quote-wrap blockquote {
+    font-family: var(--display); font-size: clamp(24px, 3.4vw, 38px);
+    line-height: 1.25; letter-spacing: -0.01em; color: var(--ink0); font-weight: 500;
+  }
+  .quote-wrap blockquote em { color: var(--accent); font-style: normal; }
+  .quote-wrap cite {
+    display: block; margin-top: 28px; font-style: normal; font-family: var(--mono);
+    font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute);
+  }
+
+  /* CTA BAND */
+  .cta-band {
+    margin: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+      var(--bg1);
+    border: 1px solid var(--accent-soft); border-radius: 20px;
+    padding: clamp(48px, 7vw, 80px) clamp(28px, 5vw, 64px);
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-band::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><text x='0' y='15' font-family='monospace' font-size='10' fill='%237cf5b8' opacity='0.05'>01001</text><text x='0' y='35' font-family='monospace' font-size='10' fill='%237cf5b8' opacity='0.05'>11010</text><text x='0' y='55' font-family='monospace' font-size='10' fill='%237cf5b8' opacity='0.05'>01101</text></svg>");
+  }
+  .cta-band > * { position: relative; z-index: 1; }
+  .cta-band h2 { margin: 0 auto; max-width: none; }
+  .cta-band p { margin-top: 18px; color: var(--ink1); max-width: 56ch; margin-left: auto; margin-right: auto; }
+  .cta-band .ctas { justify-content: center; margin-top: 32px; }
+  .cta-band .btn-secondary { border-color: var(--line-strong); }
+
+  /* Apply form */
+  .apply { padding-top: clamp(48px, 6vw, 80px); padding-bottom: clamp(72px, 9vw, 120px); }
+  .apply-grid { display: grid; gap: 48px; grid-template-columns: 1fr; }
+  @media (min-width: 920px) { .apply-grid { grid-template-columns: 0.9fr 1.1fr; gap: 80px; } }
+  .apply h2 { font-size: clamp(26px, 3vw, 36px); }
+  .apply .intro p { margin-top: 22px; color: var(--ink1); max-width: 48ch; line-height: 1.65; }
+  .apply .intro ul { margin-top: 24px; list-style: none; display: grid; gap: 12px; }
+  .apply .intro li {
+    padding-left: 24px; position: relative; color: var(--ink1); font-size: 14.5px;
+  }
+  .apply .intro li::before {
+    content: ""; position: absolute; left: 0; top: 10px; width: 14px; height: 1px; background: var(--accent);
+  }
+  form.app {
+    background: var(--bg1); border: 1px solid var(--line); border-radius: 16px;
+    padding: clamp(24px, 3vw, 36px);
+    display: grid; gap: 18px;
+  }
+  form.app label {
+    display: block;
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-mute); margin-bottom: 8px;
+  }
+  form.app input, form.app textarea, form.app select {
+    width: 100%; background: var(--bg0); border: 1px solid var(--line);
+    color: var(--ink0); font-family: var(--body); font-size: 14.5px;
+    padding: 14px 14px; border-radius: 10px;
+    transition: border-color .2s ease;
+  }
+  form.app input:focus, form.app textarea:focus, form.app select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  form.app textarea { min-height: 110px; resize: vertical; font-family: var(--mono); font-size: 13.5px; }
+  form.app .submit {
+    margin-top: 6px; cursor: pointer; border: 0;
+    background: var(--accent); color: #06170f; font-weight: 600;
+    min-height: 48px; border-radius: 10px;
+    font-family: var(--body); font-size: 14.5px;
+  }
+  form.app .submit:hover { background: color-mix(in srgb, var(--accent) 90%, white); }
+  form.app .note {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: 0.06em;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--bg2); color: var(--ink0); padding: 14px 22px; border-radius: 999px;
+    font-family: var(--mono); font-size: 13px; letter-spacing: 0.04em;
+    border: 1px solid var(--accent-soft); box-shadow: 0 12px 30px rgba(0,0,0,.6);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* FOOTER */
+  footer.bottom { border-top: 1px solid var(--line); padding: 44px 0 60px; }
+  footer.bottom .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
+  footer.bottom .links { display: flex; flex-wrap: wrap; gap: 22px; font-size: 14px; }
+  footer.bottom .links a { color: var(--ink1); text-decoration: none; }
+  footer.bottom .links a:hover { color: var(--accent); }
+  footer.bottom .made { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-mute); }
+
+  /* fade-in */
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-up { opacity: 0; transform: translateY(16px); animation: fadeUp .7s ease-out forwards; }
+    .delay-1 { animation-delay: .08s; }
+    .delay-2 { animation-delay: .16s; }
+    .delay-3 { animation-delay: .24s; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap row">
+    <a href="#" class="brand"><span class="mark"></span>chain·tinkerers</a>
+    <div class="links">
+      <a href="#format">Format</a>
+      <a href="#upcoming">Upcoming</a>
+      <a href="#chapters">Chapters</a>
+      <a href="#apply">Apply</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker fade-up"><span class="dot"></span>CHAIN TINKERERS · BUILDERS ONLY</span>
+      <h1 class="fade-up delay-1">ship onchain.<br><em>show the code.</em><br>skip the slides.</h1>
+      <p class="sub fade-up delay-2">A curated, city-by-city meetup for people actually building with crypto — wallets, protocols, agents, stablecoin rails, zk, MEV, whatever you're tinkering on. Working code or nothing.</p>
+      <div class="ctas fade-up delay-3">
+        <a href="#apply" class="btn btn-primary">Apply to attend <span class="arrow">→</span></a>
+        <a href="#chapters" class="btn btn-secondary">Start a chapter</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-up delay-2">
+      <img src="assets/hero.svg" alt="Terminal window with deployment output and meetup agenda — Chain Tinkerers" loading="eager">
+    </div>
+  </div>
+</section>
+
+<!-- 01 / MANIFESTO -->
+<section class="manifesto" id="premise">
+  <div class="wrap">
+    <span class="eyebrow">01 / THE PREMISE</span>
+    <h2>Crypto's next phase is quiet, technical, and built in small rooms.</h2>
+    <div class="body">
+      <p class="drop">The loud era is over. What's left is the work. Chain Tinkerers is a curated room for builders pushing crypto into its public-maturity phase — the people writing the contracts, wiring the wallets, and shipping the stuff normal humans will actually use.</p>
+      <p>No price talk. No pitch decks. No moonboy energy. Just builders comparing notes before the path is obvious — the same instinct that built the Homebrew Computer Club in a Menlo Park garage, applied to onchain software.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 / FORMAT — three pillars -->
+<section id="format">
+  <div class="wrap">
+    <span class="eyebrow">02 / THE FORMAT</span>
+    <h2>How a meetup runs.</h2>
+    <div class="pillars-grid">
+      <div class="card">
+        <div class="num">▮ 01</div>
+        <h3>Live demos, no slides</h3>
+        <p>Five-minute lightning demos. Working code on screen. If it doesn't run, it doesn't go up. Q&amp;A right after each.</p>
+      </div>
+      <div class="card">
+        <div class="num">▮ 02</div>
+        <h3>Curated room</h3>
+        <p>Every attendee is screened for active building. No job-hunters, no investors unless sponsoring, no influencer plays.</p>
+      </div>
+      <div class="card">
+        <div class="num">▮ 03</div>
+        <h3>Networking after</h3>
+        <p>One block of demos, a break, another block, then open networking. Three hours, done. Home before midnight.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 / NETWORK — metric bar -->
+<section id="network">
+  <div class="wrap">
+    <span class="eyebrow">03 / THE NETWORK</span>
+    <h2>At a glance.</h2>
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="v">—</div>
+        <div class="l">Active builders</div>
+        <div class="note">PILOT COHORT</div>
+      </div>
+      <div class="metric">
+        <div class="v">—</div>
+        <div class="l">Cities</div>
+        <div class="note">CHAPTERS OPENING</div>
+      </div>
+      <div class="metric">
+        <div class="v">—</div>
+        <div class="l">Demos shipped</div>
+        <div class="note">CTR 01 / 2026</div>
+      </div>
+      <div class="metric">
+        <div class="v accent">100%</div>
+        <div class="l">Working code</div>
+        <div class="note">FOREVER</div>
+      </div>
+    </div>
+    <p class="metrics-note">Numbers populate as chapters launch. The only one that won't move is the last.</p>
+  </div>
+</section>
+
+<!-- 04 / UPCOMING -->
+<section id="upcoming">
+  <div class="wrap">
+    <span class="eyebrow">04 / UPCOMING</span>
+    <h2>Next meetups.</h2>
+    <div class="events">
+      <div class="event-row">
+        <div class="event-date">TBA</div>
+        <div class="event-body">
+          <div class="city">Founding meetup · city TBA</div>
+          <div class="theme">Wallet UX &amp; account abstraction — embedded wallets, passkeys, gas abstraction in production.</div>
+          <div class="venue">Venue announced 14 days out · capacity ~40</div>
+        </div>
+        <div class="event-status tba">Schedule pending</div>
+      </div>
+      <div class="event-row">
+        <div class="event-date">TBA</div>
+        <div class="event-body">
+          <div class="city">Meetup 02 · city TBA</div>
+          <div class="theme">Stablecoin rails in production — payments, payouts, FX, merchant tools, remittances.</div>
+          <div class="venue">Venue announced 14 days out</div>
+        </div>
+        <div class="event-status tba">Schedule pending</div>
+      </div>
+      <div class="event-row">
+        <div class="event-date">TBA</div>
+        <div class="event-body">
+          <div class="city">Meetup 03 · city TBA</div>
+          <div class="theme">zk for normal apps — proving systems, recursive proofs, dev tools that don't require a PhD.</div>
+          <div class="venue">Venue announced 14 days out</div>
+        </div>
+        <div class="event-status tba">Schedule pending</div>
+      </div>
+    </div>
+    <p class="metrics-note">Cities, dates and venues are confirmed as chapter organizers are picked. Apply below to host or attend.</p>
+  </div>
+</section>
+
+<!-- 05 / WHAT TO DEMO -->
+<section id="demos">
+  <div class="wrap">
+    <span class="eyebrow">05 / WHAT TO DEMO</span>
+    <h2>Bring something that runs.</h2>
+    <div class="listgrid">
+      <div class="li">
+        <div class="marker">contracts</div>
+        <h4>Protocols &amp; primitives</h4>
+        <p>A pool, a hook, a vault, a permission system. Show the code, show it on-chain, show the call.</p>
+      </div>
+      <div class="li">
+        <div class="marker">wallets · UX</div>
+        <h4>Wallets &amp; onboarding</h4>
+        <p>Embedded wallets, passkeys, social recovery, gas abstraction. The first ten seconds, done right.</p>
+      </div>
+      <div class="li">
+        <div class="marker">stablecoins</div>
+        <h4>Payment rails</h4>
+        <p>Stablecoin payouts, FX, merchant integrations, remittances, payroll. Real money moving.</p>
+      </div>
+      <div class="li">
+        <div class="marker">agents · x402</div>
+        <h4>Agents &amp; machine money</h4>
+        <p>Onchain agents, machine-to-machine payments, autonomous execution, micro-settlement.</p>
+      </div>
+      <div class="li">
+        <div class="marker">infra</div>
+        <h4>Infra &amp; tooling</h4>
+        <p>Indexers, RPC, MEV tools, rollup stacks, data pipes, dev tooling, monitoring.</p>
+      </div>
+      <div class="li">
+        <div class="marker">weird stuff</div>
+        <h4>The half-broken bench</h4>
+        <p>Messy, novel, undercooked. Often the best demos. Don't polish it — show it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 / CHAPTERS -->
+<section id="chapters">
+  <div class="wrap">
+    <span class="eyebrow">06 / CHAPTERS</span>
+    <h2>Cities organizing now.</h2>
+    <p class="chapters-intro">Chain Tinkerers chapters are run by active builders, not promoters. If you ship onchain and want to host your city, the door is open — you'll pick the venue, run the night, and curate the room.</p>
+    <div class="chapters">
+      <div class="chapter">
+        <span class="num">CH · 01</span>
+        <h4>New York</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+      <div class="chapter">
+        <span class="num">CH · 02</span>
+        <h4>San Francisco</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+      <div class="chapter">
+        <span class="num">CH · 03</span>
+        <h4>London</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+      <div class="chapter">
+        <span class="num">CH · 04</span>
+        <h4>Berlin</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+      <div class="chapter">
+        <span class="num">CH · 05</span>
+        <h4>Singapore</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+      <div class="chapter">
+        <span class="num">CH · 06</span>
+        <h4>Buenos Aires</h4>
+        <span class="role">Organizer · seeking</span>
+        <span class="status seek">Seeking lead</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 / QUOTE -->
+<section>
+  <div class="wrap quote-wrap">
+    <span class="eyebrow" style="margin-bottom: 28px;">07 / WHY NOW</span>
+    <blockquote>"Crypto is about to enter its <em>next phase of public maturity.</em> This room is for the people building the rails that phase will run on."</blockquote>
+    <cite>— iqram, founder · 2026</cite>
+  </div>
+</section>
+
+<!-- 08 / APPLY -->
+<section class="apply" id="apply">
+  <div class="wrap">
+    <span class="eyebrow">08 / JOIN</span>
+    <div class="apply-grid">
+      <div class="intro">
+        <h2>Apply to attend.</h2>
+        <p>Link your GitHub, your deployed contracts, or the thing you're tinkering on. Curation is tight on purpose — every approved seat means more signal for everyone in the room.</p>
+        <ul>
+          <li>You actively ship onchain code (any chain, any layer).</li>
+          <li>You've got something to demo, or you'll have it by the meetup.</li>
+          <li>You're cool with the no-slides, no-pitch-decks rule.</li>
+        </ul>
+      </div>
+      <form class="app" id="applyForm" onsubmit="return submitApp(event)">
+        <div>
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" required autocomplete="name" placeholder="ada lovelace">
+        </div>
+        <div>
+          <label for="github">GitHub or onchain handle</label>
+          <input type="text" id="github" name="github" required placeholder="github.com/yourname  ·  or  vitalik.eth">
+        </div>
+        <div>
+          <label for="city">City you'd attend in</label>
+          <input type="text" id="city" name="city" required placeholder="New York  ·  London  ·  somewhere else">
+        </div>
+        <div>
+          <label for="demo">What are you building?</label>
+          <textarea id="demo" name="demo" required placeholder="one paragraph. links to deployed contracts, repos, or a working demo go far. tell us what runs."></textarea>
+        </div>
+        <div>
+          <label for="host">Want to host your city as chapter organizer?</label>
+          <select id="host" name="host">
+            <option>Maybe — tell me more</option>
+            <option>Yes, I'll lead a chapter</option>
+            <option>No, just attending</option>
+          </select>
+        </div>
+        <button type="submit" class="submit">Send application →</button>
+        <div class="note">Applications are reviewed by the organizing team. Expect a reply within ~7 days.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section style="border-top: none; padding-top: 0;">
+  <div class="wrap">
+    <div class="cta-band">
+      <span class="eyebrow" style="color: var(--accent);">09 / RECAP</span>
+      <h2 style="margin-left:auto;margin-right:auto;">Working code or nothing.</h2>
+      <p>A curated, city-by-city meetup for the builders pushing crypto into its public-maturity phase. Show what runs.</p>
+      <div class="ctas">
+        <a href="#apply" class="btn btn-primary">Apply to attend <span class="arrow">→</span></a>
+        <a href="#chapters" class="btn btn-secondary">Start a chapter</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bottom">
+  <div class="wrap row">
+    <div class="made">CHAIN TINKERERS · MADE FOR @IQRAM · 2026</div>
+    <div class="links">
+      <a href="#format">Format</a>
+      <a href="#upcoming">Upcoming</a>
+      <a href="#chapters">Chapters</a>
+      <a href="#apply">Apply</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">application queued · we'll reply within ~7 days</div>
+
+<script>
+  function submitApp(e) {
+    e.preventDefault();
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    document.getElementById('applyForm').reset();
+    setTimeout(() => t.classList.remove('show'), 3500);
+    return false;
+  }
+</script>
+
+<a href="https://jelly-claw.com" target="_blank" rel="noopener" style="position:fixed;bottom:14px;right:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;background:rgba(19,19,19,.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);border-radius:999px;color:#6e6a62;font:11px/1 'Inter',sans-serif;letter-spacing:.16em;text-decoration:none;text-transform:uppercase;z-index:9999">
+  <img src="/favicon.svg" width="20" height="20" alt=""><span>genie</span>
+</a>
+
+</body>
+</html>
